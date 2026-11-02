@@ -1,4 +1,6 @@
 # Suraksha Sabha V3.3 — AI Security Evaluator Lab
+**Live demo:** [Open Suraksha Sabha V3.3](https://suraksha-sabha-v3-3.vercel.app/) · Public demo link; it uses fictional records only.
+
 
 A local, deterministic evaluator lab for showing how server-side authorization and tool destination rules affect fictional AI-agent requests. It runs on Node.js built-in modules and uses no external services. V3.3 adds a defense configuration lab where an evaluator can switch five application-policy controls on or off, replay a modeled case on the server, and inspect mock impact and resulting policy gaps. V3.2's presenter guide, operator/use explanation, Spanish, German, Japanese, Simplified Chinese and Hebrew interface options, and Mexico campaign reference remain available.
 
