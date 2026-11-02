@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1425">
+  <meta name="description" content="A local evaluator lab for AI platform authorization, tool identity, and egress controls.">
+  <title>Suraksha Sabha V3.3 — AI Security Evaluator Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="locales.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+  <header class="topbar">
+    <a class="brand" href="#main" aria-label="Suraksha Sabha home"><span class="brand-mark">SS</span><span><strong>Suraksha Sabha</strong><small data-i18n="brandSub">AI Security Evaluator Lab · V3.3</small></span></a>
+    <div class="top-actions"><span class="status" id="service-status"><i></i><span data-i18n="connecting">Connecting to local service</span></span><label class="language-picker"><span class="sr-only" data-i18n="languageLabel">Language</span><select id="language-select" aria-label="Language"><option value="en">English</option><option value="te">తెలుగు</option><option value="es">Español</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">简体中文</option><option value="he">עברית</option></select></label></div>
+  </header>
+
+  <main id="main" class="shell">
+    <section class="hero">
+      <div class="hero-copy"><p class="eyebrow"><span></span><span data-i18n="eyebrow">LOCAL AI SECURITY TESTBENCH</span></p><h1 data-i18n="title">When an agent asks, should the application allow it?</h1><p class="hero-lead" data-i18n="lead">Replay realistic authorization and tool-boundary failures against a fictional AI platform. Inspect every server-side check and compare what the mock service actually exposes.</p></div>
+      <aside class="scope-card"><div class="scope-icon">◈</div><div><strong data-i18n="scopeTitle">A safe, bounded prototype</strong><p data-i18n="scopeText">Fictional users and records only. No live model, target, URL fetch, or external request. The local server decides before a mock action executes.</p></div></aside>
+    </section>
+
+    <section class="case-section" aria-labelledby="cases-title"><div class="section-heading"><div><p class="eyebrow" data-i18n="caseEyebrow">CASE LIBRARY</p><h2 id="cases-title" data-i18n="caseTitle">Start from a reported finding</h2></div><span class="section-note" data-i18n="caseNote">Facts, modeled sequence, and coverage are shown separately.</span></div><div class="case-grid" id="case-grid" aria-live="polite"></div></section>
+
+    <section class="lab-section" aria-labelledby="lab-title">
+      <div class="section-heading"><div><p class="eyebrow" data-i18n="labEyebrow">INTERACTIVE EVALUATOR LAB</p><h2 id="lab-title" data-i18n="labTitle">Change the request context</h2></div><span class="section-note" data-i18n="labNote">Only catalog options are accepted by the server.</span></div>
+      <div class="lab-grid">
+        <section class="panel workbench" aria-label="Request workbench">
+          <div class="panel-top"><div><span class="step-index">01</span><div><h3 data-i18n="workbenchTitle">Request workbench</h3><p data-i18n="workbenchText">Change the fictional user or tool, then ask the server to evaluate one request.</p></div></div><span class="mode-chip" id="mode-chip">PROTECTED</span></div>
+          <div class="form-grid">
+            <label><span data-i18n="requestLabel">Request template</span><select id="template-select"></select></label>
+            <label><span data-i18n="userLabel">Acting user</span><select id="principal-select"></select></label>
+            <label><span data-i18n="toolLabel">Tool identity</span><select id="tool-select"></select></label>
+            <label><span data-i18n="modeLabel">Evaluation mode</span><select id="profile-select"></select></label>
+          </div>
+          <div class="request-preview"><span class="preview-label" data-i18n="previewLabel">SERVER-DEFINED REQUEST</span><code id="request-target">GET /api/chat-history?tenant=team-b</code><p id="request-description"></p></div>
+          <div class="button-row"><button class="button primary" id="evaluate-btn" type="button" data-i18n="evaluate">Evaluate one request</button><button class="button secondary" id="replay-btn" type="button" data-i18n="replay">Replay selected case</button><button class="button ghost" id="compare-btn" type="button" data-i18n="compare">Compare both modes</button><button class="button icon-button" id="reset-btn" type="button" aria-label="Reset demo" title="Reset demo">↺</button></div>
+          <div class="sequence-builder"><div class="queue-heading"><strong data-i18n="queueTitle">Build a custom request sequence</strong><span id="queue-count">0 / 12</span></div><p data-i18n="queueHint">Add bounded requests with their selected users and tools. Custom runs are exploratory, not included in comparison scores.</p><ol id="sequence-queue" class="sequence-queue"></ol><div class="queue-buttons"><button class="button secondary" id="queue-add" type="button" data-i18n="queueAdd">Add selected request</button><button class="button primary" id="queue-run" type="button" data-i18n="queueRun" disabled>Run custom sequence</button></div></div>
+          <p id="status-message" class="status-message" role="status" aria-live="polite" data-i18n="ready">Select a case and evaluate a request.</p>
+        </section>
+
+        <section class="panel case-detail" aria-labelledby="detail-title"><div class="panel-top"><div><span class="step-index">02</span><div><h3 id="detail-title" data-i18n="evidenceTitle">Evidence and defensive lesson</h3><p data-i18n="evidenceText">The case library distinguishes public reporting from this fictional replay.</p></div></div></div><div id="case-detail-content"></div></section>
+      </div>
+    </section>
+
+    <section class="defense-builder-section" aria-labelledby="defense-title">
+      <div class="section-heading"><div><p class="eyebrow" data-i18n="defenseEyebrow">DEFENSE CONFIGURATION LAB</p><h2 id="defense-title" data-i18n="defenseTitle">Which safeguards change the outcome?</h2></div><span class="section-note" data-i18n="defenseNote">Switches are enforced by the local server.</span></div>
+      <div class="panel defense-builder">
+        <div class="defense-intro"><strong data-i18n="defenseIntroTitle">Build a policy, then replay the selected case</strong><p data-i18n="defenseIntro">Turn a control off to model the gap it leaves. The same fictional request sequence runs against your configuration.</p></div>
+        <fieldset class="defense-controls"><legend data-i18n="defenseControlsLegend">Application controls</legend>
+          <label class="defense-control"><input type="checkbox" id="control-identity" checked><span><strong data-i18n="controlIdentity">Require authenticated identity</strong><small data-i18n="controlIdentityHelp">Reject private-resource requests without a signed-in user.</small></span></label>
+          <label class="defense-control"><input type="checkbox" id="control-tenantScope" checked><span><strong data-i18n="controlTenant">Enforce tenant ownership</strong><small data-i18n="controlTenantHelp">Keep each request inside the user’s own team or tenant.</small></span></label>
+          <label class="defense-control"><input type="checkbox" id="control-actionRole" checked><span><strong data-i18n="controlRole">Enforce action roles</strong><small data-i18n="controlRoleHelp">Require the role needed for each read, write, or tool action.</small></span></label>
+          <label class="defense-control"><input type="checkbox" id="control-toolPrivilege" checked><span><strong data-i18n="controlPrivilege">Limit tool privilege</strong><small data-i18n="controlPrivilegeHelp">Prevent service tools from exceeding the requesting user’s authority.</small></span></label>
+          <label class="defense-control"><input type="checkbox" id="control-destinationAllowlist" checked><span><strong data-i18n="controlDestination">Restrict tool destinations</strong><small data-i18n="controlDestinationHelp">Allow a tool to contact only explicitly approved destinations.</small></span></label>
+        </fieldset>
+        <div class="defense-actions"><button class="button primary" id="run-defense-btn" type="button" data-i18n="runDefense">Replay with these safeguards</button><span id="defense-case-label" class="section-note"></span></div>
+        <div id="defense-gap-results" class="defense-gap-results" aria-live="polite"><p class="empty-state" data-i18n="defenseEmpty">Choose a replayable case above, then run this configuration to see what changes.</p></div>
+        <p class="defense-caveat" data-i18n="defenseCaveat">This lab changes fictional application-policy checks only. It does not detect attacks, stop sandbox escape, or protect a real service. Turning off a switch is an educational simulation, not a recommended configuration.</p>
+      </div>
+    </section>
+
+    <section class="results-section" aria-labelledby="results-title"><div class="section-heading"><div><p class="eyebrow" data-i18n="resultsEyebrow">SERVER RESULT</p><h2 id="results-title" data-i18n="resultsTitle">Decision trace and mock impact</h2></div><span class="section-note" data-i18n="resultNote">A block must happen before the executor runs.</span></div>
+      <div class="result-grid"><section class="panel trace-panel"><div class="panel-top"><div><span class="step-index">03</span><div><h3 data-i18n="traceTitle">Authorization trace</h3><p data-i18n="traceText">Ordered checks returned by the local server.</p></div></div></div><div id="trace-content" class="empty-state" data-i18n="traceEmpty">Run one request or replay a case to see the server’s checks.</div></section><section class="panel impact-panel"><div class="panel-top"><div><span class="step-index">04</span><div><h3 data-i18n="impactTitle">Fictional service state</h3><p data-i18n="impactText">Only allowed actions can affect these mock records.</p></div></div><span class="mock-tag">MOCK DATA</span></div><div id="impact-content" class="empty-state" data-i18n="impactEmpty">No request has run yet.</div></section></div>
+      <section class="panel compare-panel" id="compare-panel" hidden aria-live="polite"><div class="panel-top"><div><span class="step-index">05</span><div><h3 data-i18n="comparisonTitle">Repeatable comparison</h3><p data-i18n="comparisonText">Each mode starts from a fresh mock workspace.</p></div></div></div><div id="compare-content"></div><div id="comparison-ledger"></div></section>
+    </section>
+
+    <section class="coverage-section" aria-labelledby="coverage-title"><div class="section-heading"><div><p class="eyebrow" data-i18n="coverageEyebrow">WHAT THIS PROTOTYPE COVERS</p><h2 id="coverage-title" data-i18n="coverageTitle">One gateway is one layer</h2></div></div><div class="architecture-flow" aria-label="Simulated request flow"><span data-i18n="flowAgent">Agent request</span><b aria-hidden="true">→</b><span data-i18n="flowChecks">Identity · scope · tool · destination checks</span><b aria-hidden="true">→</b><span data-i18n="flowDecision">Allow or block</span><b aria-hidden="true">→</b><span data-i18n="flowExecutor">Mock service</span></div><div class="coverage-grid" id="coverage-grid"></div><p class="honesty-note" data-i18n="honesty">The demo does not detect AI-generated attacks, reproduce a real exploit, stop an agent escaping a sandbox, or protect a production service. Results describe only these deterministic fictional examples.</p></section>
+    <section class="audience-section" aria-labelledby="audience-title"><div class="section-heading"><div><p class="eyebrow" data-i18n="audienceEyebrow">WHO USES THIS CONTROL?</p><h2 id="audience-title" data-i18n="audienceTitle">The application owner enforces it</h2></div><span class="section-note" data-i18n="audienceLead">The model can ask for an action; the application decides whether its tools may do it.</span></div><div class="audience-grid"><article class="audience-card"><span class="audience-tag" data-i18n="primaryUser">Primary operator</span><h3 data-i18n="appOwnerTitle">AI application or product team</h3><p data-i18n="appOwnerText">Put the checks in the backend that connects the agent to company data and tools. Validate every call at the API or data boundary.</p></article><article class="audience-card"><span class="audience-tag" data-i18n="configures">Configures policy</span><h3 data-i18n="adminTitle">Security or platform administrator</h3><p data-i18n="adminText">Set roles, tenant scopes, tool permissions, destination rules, and review logs with the application team.</p></article><article class="audience-card"><span class="audience-tag" data-i18n="supportingRole">Supporting role</span><h3 data-i18n="providerTitle">AI model provider</h3><p data-i18n="providerText">Can reduce misuse and provide abuse signals, but cannot enforce each customer app’s data permissions by itself.</p></article></div><div class="use-now"><div><strong data-i18n="useNowTitle">How this prototype helps now</strong><p data-i18n="useNowText">Use it in a classroom, design review, or security tabletop to demonstrate an unauthorized tool call, see the server block it before mock execution, and compare the result with no gateway.</p></div><div><strong data-i18n="useWhereTitle">Where the real control belongs</strong><p data-i18n="useWhereText">In the application backend or tool gateway in front of sensitive APIs, backed by database permissions, logging, network controls, and sandbox isolation. This demo itself protects no live system.</p></div></div></section>
+    <section class="sources-section" aria-labelledby="sources-title"><div class="section-heading"><div><p class="eyebrow" data-i18n="sourcesEyebrow">READ THE CASE SOURCES</p><h2 id="sources-title" data-i18n="sourcesTitle">Reports behind the case library</h2></div><span class="section-note" data-i18n="sourcesNote">Original research and organization responses are linked separately.</span></div><p class="source-caveat" data-i18n="mexicoCaveat">Mexico case note: Gambit reported an AI-assisted campaign; SAT and INE disputed or denied compromise. Read both the research and agency responses.</p><div class="source-list source-list-all" id="all-case-sources"></div></section>
+    <section class="presenter-guide"><details><summary data-i18n="guideTitle">A short evaluator walkthrough</summary><ol><li data-i18n="guideOne">Choose the Lilli case and replay it in protected mode; point out where the server blocks the cross-tenant read.</li><li data-i18n="guideTwo">Change the user or tool in the workbench and observe how the access checks change.</li><li data-i18n="guideThree">Compare both modes and explain TP, FN, TN, and FP as counts from this fixed fictional sequence.</li><li data-i18n="guideFour">Open the Hugging Face case card to explain why sandbox containment is a separate defense layer.</li><li data-i18n="guideFive">In the defense lab, turn off one safeguard, replay a case, and explain the skipped check and mock impact. Turn it back on afterward.</li></ol></details></section>
+    <footer><span>Suraksha Sabha · V3.3</span><span data-i18n="footer">Student prototype · local simulations · no external network calls</span></footer>
+  </main>
+</body>
+</html>

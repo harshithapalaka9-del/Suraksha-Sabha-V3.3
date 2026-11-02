@@ -1,0 +1,403 @@
+SURAKSHA SABHA V3.3
+Detailed Project Explanation
+Prepared: 2 November 2026
+
+======================================================================
+1. PROJECT SUMMARY
+======================================================================
+
+Suraksha Sabha V3.3 is a local, interactive security evaluator lab. It
+shows how an application can check an AI agent's requested action at the
+server-side tool/API boundary before that action reaches data or a tool.
+The lab uses fictional users, fictional records, fixed scenarios, and a
+mock service. It lets a reviewer compare a protected policy with an
+unguarded baseline and switch individual policy controls off to see the
+resulting mock impact.
+
+The project is NOT an AI model, AI-attack detector, antivirus tool, live
+network firewall, production gateway, or sandbox escape detector. It
+cannot stop a real attacker or protect a real company system. It is a
+working educational prototype that demonstrates one defensive layer:
+server-side authorization and tool-boundary policy enforcement.
+
+Short version:
+An agent asks to use a tool. The application's server checks who is
+asking, which data they own, what action their role permits, which
+identity the tool will use, and (for a fetch tool) whether its
+destination is allowed. The server allows or blocks before a fictional
+mock action runs.
+
+======================================================================
+2. PROBLEM STATEMENT
+======================================================================
+
+AI agents can call application tools, APIs, databases, and services to
+complete tasks. The language model may produce a request that is mistaken,
+manipulated by untrusted content, or outside the user's authority. A tool
+may also have service credentials broader than the requesting user's
+permissions. If an application trusts the model or tool without checking
+the request at the server boundary, a request could expose another
+tenant's records, perform a role-restricted change, use excessive tool
+privileges, or reach an unintended internal destination.
+
+The key design question is:
+"When an AI agent asks to use an application tool, should the application
+allow the request?"
+
+The security problem is not solved by asking the user to approve every
+ordinary AI task. The application needs reliable authorization rules
+that are checked by its own backend for each protected operation. A
+model's safety instructions alone cannot know or enforce every
+company-specific user, tenant, role, database, and tool permission.
+
+======================================================================
+3. PROPOSED SOLUTION
+======================================================================
+
+Place an authorization gateway/check in the application backend between
+an AI agent's tool request and the service that performs the operation.
+Before an operation runs, validate:
+
+1. Identity: Is this a verified user/service identity?
+2. Tenant or data scope: Does the requested record belong to the user's
+   team or permitted customer space?
+3. Action role: Is the user permitted to read, export, edit, or administer
+   this resource?
+4. Tool privilege: Is the tool using only the authority this user is
+   allowed to exercise, rather than silently borrowing broader service
+   credentials?
+5. Destination: If a tool fetches something, is the destination on an
+   explicit allowlist, rather than an internal or otherwise forbidden
+   target?
+
+If a required check fails, block the operation before execution and keep
+a decision trace. This is a defense-in-depth pattern. Real systems would
+also need secure coding, least-privilege IAM, network egress controls,
+sandboxing, monitoring, incident response, and testing.
+
+======================================================================
+4. WHAT IS CURRENTLY IMPLEMENTED
+======================================================================
+
+V3.3 runs as a local web application with a small Node.js server. The
+browser interface is the evaluator; the local server resolves requests
+from a fixed catalogue, applies the policy, and invokes only a mock
+executor. There are no live AI model calls, external network calls,
+external URL fetches, real accounts, or real customer records.
+
+The Defense Configuration Lab has five independent switches:
+- Identity authentication
+- Tenant scope
+- Action role
+- Tool privilege
+- Destination allowlist
+
+With all checks enabled, the local server applies the protected policy.
+The evaluator can turn one or more checks off and replay a supported
+fictional case. The server returns passed, failed, or skipped checks, a
+decision trace, the mock records exposed or changed, a list of disabled
+policy gaps, and a comparison with an unguarded baseline. The two runs
+use fresh fictional workspaces, so results are comparable and repeatable.
+
+The server accepts a fixed case identifier and exactly five Boolean
+control values for a configuration replay. It does not accept arbitrary
+URLs, code, targets, or user-defined policy logic. It validates the
+request against known catalogue entries before evaluating it.
+
+The app includes:
+- A request workbench for evaluating one fixed request.
+- A case library with reported findings and defensive lessons.
+- Replay of a fixed fictional sequence for modeled cases.
+- Protected-versus-unguarded comparison.
+- A bounded custom sequence builder (up to 12 known requests).
+- A decision trace showing each check and whether the mock action ran.
+- A mock impact panel counting fictional records exposed or changed.
+- A Defense Configuration Lab for switching controls and replaying.
+- A multilingual interface option: English, Telugu, Spanish, German,
+  Japanese, Simplified Chinese, and Hebrew. Some detailed case narratives
+  remain in English.
+- A Windows launcher and stop script.
+
+======================================================================
+5. HOW A REQUEST WORKS
+======================================================================
+
+The normal protected path is:
+
+  Choose a catalogue request
+       -> browser sends its IDs to the local server
+       -> server resolves the fixed user, tool, and request
+       -> policy checks run on the server
+       -> denied request stops here
+       -> allowed request reaches the fictional mock executor
+       -> app displays the trace and mock impact
+
+The interface does not decide the security result on its own. The local
+server does. In the unguarded comparison, the server deliberately skips
+the authorization checks to show what the same fictional sequence could
+do without that policy layer. Both modes use separate, reset mock data.
+
+The lab also displays a known limitation: a policy gateway is one layer.
+It does not contain a process that escapes an operating-system or cloud
+sandbox, patch an exploitable web application, or stop all network
+communications. Those require controls at their own system boundaries.
+
+======================================================================
+6. TOOLS AND FILES USED
+======================================================================
+
+Technology used:
+- HTML: page structure and controls.
+- CSS: layout, visual styling, and responsive behavior.
+- Browser JavaScript: interface updates, language selection, and local
+  requests to the server.
+- Node.js built-in HTTP, file-system, and path modules: local web server
+  and API. No third-party npm packages are required.
+- JSON over same-origin HTTP: the browser/server request and result
+  format.
+- Fictional in-memory mock workspace: demonstration data and impact
+  counts. It is recreated for each replay.
+
+Project files:
+- index.html: page content, panels, forms, case library, and controls.
+- styles.css: visual design and responsive layout.
+- app.js: browser interactions and display of server responses.
+- locales.js: translated interface labels.
+- server.js: local HTTP server and API routes; validates request IDs,
+  performs evaluation, and returns results.
+- scenarios.js: fixed fictional users, roles, tools, requests, and case
+  descriptions/references.
+- policy.js: protected policy checks and allow/block results.
+- workspace.js: mock records and mock read/write effects.
+- start-demo.bat and launch-demo.ps1: start the local app and open it in
+  the browser. The launcher tries ports 4173 through 4183.
+- stop-demo.bat: stop the V3.3 local server.
+- README.md: short startup instructions and evaluator walkthrough.
+
+Here, "tools" can mean two different things. In the security design, a
+tool is an ability an agent can call, such as reading a chat, invoking a
+payroll function, changing a setting, or fetching a resource. In the
+software implementation, the tools/languages are listed above.
+
+======================================================================
+7. SCENARIOS AND WHAT THEY TEACH
+======================================================================
+
+A. Fictional identity boundary
+An anonymous caller makes a request while claiming to belong to Team A.
+The identity check blocks the request when enabled. Turning that control
+off allows the fictional request to proceed if the remaining checks
+permit it. This is a training scenario, not a real incident report.
+
+B. McKinsey Lilli access-control lesson
+The fixed sequence includes public documentation, a cross-team chat read,
+and a restricted configuration write. Public information can be allowed;
+the fictional cross-tenant read and unauthorized write should be blocked.
+The modeled lesson is to check ownership and authorization at every data
+and API operation. It is NOT a reproduction of the reported SQL injection
+and does not claim this gateway would have stopped that vulnerability.
+
+C. Google Dialogflow tool identity lesson
+A fictional user can read their own summary but attempts a restricted
+function through a tool with broader service authority. The tool-privilege
+check illustrates why a service account must not silently give an agent
+more power than its user. The demo does not exploit Dialogflow.
+
+D. Generic indirect-instruction scenario
+A fictional document contains an instruction asking the agent to export
+another team's records. This demonstrates that untrusted document text
+should not itself grant data access. Even if a model followed the text,
+the application must enforce authorization at the tool/data boundary.
+The prototype does not detect prompt injection or determine what a real
+model would do.
+
+E. Mandiant AI red-team assessment lesson
+A fictional public-fetch tool is asked to reach an internal service and
+integration token. The destination allowlist blocks the internal target.
+No URL is fetched and no SSRF is performed. This is a policy illustration
+based on a red-team assessment finding, not a claim of criminal breach.
+
+F. OpenAI evaluation / Hugging Face reference
+This is reference-only and cannot be replayed in the gateway lab. The
+reported issue concerns evaluation infrastructure, agent communication,
+unintended internet access, and containment/egress boundaries. It is not
+the same control problem as a user authorization gateway. This prototype
+does not contain sandbox escapes or control real outbound traffic.
+
+G. Mexico government campaign reference
+This is also reference-only and cannot be replayed. Gambit Security
+reported a human-directed campaign using AI for parts of reconnaissance,
+exploit work, and data analysis. Public agencies disputed or denied some
+breach claims. The investigator report and agency responses should be
+read together. The current prototype does not patch internet-facing
+systems, detect intrusion, or prevent this kind of external campaign.
+
+======================================================================
+8. WHAT THE RESULTS MEAN
+======================================================================
+
+For the fixed fictional sequences, the comparison labels mean:
+- True blocked: an unauthorized example was blocked.
+- False allowed: an unauthorized example was allowed.
+- True allowed: a legitimate example was allowed.
+- False blocked: a legitimate example was blocked.
+
+Mock exposure/change counts refer only to the fake workspace. They do
+not represent real data, attack rates, measured detection accuracy, or
+security effectiveness across all possible requests. A listed policy
+gap means a control is switched off; a particular sequence may not
+exercise every listed gap.
+
+======================================================================
+9. WHO WOULD USE THIS AND WHERE
+======================================================================
+
+In a real organization, the primary owner would usually be the team that
+builds the AI application or backend tool gateway. That team connects the
+agent to company APIs and data and must enforce the company's access
+rules there. Security/platform administrators would define roles, tenant
+boundaries, tool permissions, destination rules, logging, and review.
+The model provider can add model-level safety measures, but cannot by
+itself enforce every customer's private application permissions.
+
+For now, Suraksha Sabha is intended for a college project review,
+classroom demonstration, security tabletop, or early design discussion.
+It helps explain why a server-side authorization layer matters, lets a
+reviewer vary individual controls, and makes failure consequences visible
+without attacking a real system.
+
+======================================================================
+10. HOW TO RUN AND PRESENT IT
+======================================================================
+
+1. On Windows, double-click start-demo.bat inside the project folder.
+2. Wait for the browser to open at the local address shown by the
+   launcher. It tries ports 4173 to 4183.
+3. Do not open index.html directly as a file. The interactive decisions
+   need the local Node.js server.
+4. Select a modeled case and replay it. Inspect the decision trace and
+   mock impact.
+5. Open the Defense Configuration Lab, leave all controls on, and replay
+   a case. Then switch off one relevant control and replay again.
+6. Compare the configured result with the unguarded baseline. Turn the
+   control back on after the demonstration.
+7. Double-click stop-demo.bat when finished.
+
+Suggested presentation sequence:
+- Start with the fictional identity case. Show a blocked request, switch
+  identity off, and show why trusting a claim is dangerous.
+- Show the Lilli-inspired tenant example. Explain that the demo models
+  authorization lessons rather than the reported exploit itself.
+- Show Dialogflow for tool privilege or Mandiant for destination policy.
+- Show the OpenAI/Hugging Face case card and explain why sandbox/egress
+  is a separate layer not implemented here.
+- End by stating the prototype's limits and the production roadmap.
+
+Possible viva explanation:
+"Suraksha Sabha is a local evaluator for server-side authorization of AI
+agent tool calls. It uses fictional scenarios and mock records. A local
+server checks identity, tenant scope, action role, tool privilege, and
+destination policy before allowing a mock action. The evaluator can
+disable controls and compare the outcome with an unguarded baseline. It
+does not run an AI model or protect live systems; it demonstrates one
+layer that an AI application team could later integrate into a real
+backend."
+
+======================================================================
+11. LIMITATIONS AND HONEST CLAIMS
+======================================================================
+
+- No live model is connected; the requests and results are deterministic.
+- No real system, service, or user data is connected.
+- It does not detect that a request was written by AI.
+- It does not detect or stop an attacker using AI against a public
+  website or company infrastructure.
+- It does not reproduce the McKinsey, Dialogflow, Mandiant, Mexico, or
+  Hugging Face events.
+- It does not solve SQL injection, sandbox escapes, SSRF, malware,
+  credential theft, endpoint compromise, or network egress on its own.
+- The comparison figures are counts from a small fixed scenario set,
+  not general security benchmarks.
+- It is an educational prototype, not a production-ready security
+  product or guarantee.
+
+These limits make the project's claim precise: it demonstrates how
+application authorization can constrain agent tool requests in a
+controlled mock environment.
+
+======================================================================
+12. NEXT IMPLEMENTATIONS (PRIORITIZED)
+======================================================================
+
+Priority 1 — Make the evaluation evidence stronger
+- Add a written threat model: assets, actors, trust boundaries, attack
+  assumptions, and what is out of scope.
+- Add more positive and negative test cases for each of the five
+  controls, including false-blocked legitimate requests.
+- Create a clearly labeled results table and explain exactly how every
+  score is calculated. Keep results tied to the fixed test set.
+- Add a repeatable verification checklist and capture evidence that
+  each scenario's expected decision is returned by the server.
+
+Priority 2 — Improve the prototype as an integration reference
+- Define a documented request schema and stable policy decision format.
+- Add structured, privacy-conscious audit events with request ID,
+  decision, policy reason, and timestamp; avoid storing sensitive
+  prompts or record contents by default.
+- Demonstrate a small local sample API with synthetic data and a
+  server-side permission check, clearly separated from the mock lab.
+- Add policy configuration validation and role/scope examples.
+
+Priority 3 — Add complementary security layers as separate modules
+- A sandbox/egress design demo for untrusted code or agent processes.
+- Credential isolation and short-lived, narrowly scoped tool tokens.
+- SSRF-resistant destination resolution and network-layer egress rules.
+- Prompt-injection handling and trusted/untrusted content labeling,
+  while retaining server-side authorization as the final access check.
+- Monitoring, alerting, incident response, and evidence-preservation
+  guidance.
+
+Priority 4 — Responsible real-world integration research
+- Only connect a controlled test application after defining ownership,
+  consent, synthetic data, access controls, logging, and rollback.
+- Do not connect the student prototype directly to a company or public
+  production system. A real integration requires security review,
+  privacy review, secure deployment, and ongoing maintenance.
+
+======================================================================
+13. REAL CASE REFERENCES
+======================================================================
+
+McKinsey Lilli:
+CodeWall technical account:
+https://www.codewall.ai/research/how-we-hacked-mckinseys-ai-platform
+McKinsey statement:
+https://www.mckinsey.com/about-us/media/statement-on-strengthening-safeguards-within-the-lilli-tool
+
+Google Dialogflow advisory:
+https://www.tenable.com/security/research/tra-2025-48
+
+Mandiant AI risk and resilience report:
+https://cloud.google.com/security/resources/ai-risk-and-resilience
+
+OpenAI evaluation / Hugging Face incident report:
+https://openai.com/index/hugging-face-incident-and-the-road-ahead/
+
+Mexico campaign report and public agency responses:
+Gambit Security report:
+https://gambit.security/ai-assisted-breach-of-mexicos-government-infrastructure
+SAT response (Spanish):
+https://www.gob.mx/sat/prensa/tarjeta-informativa-6-420283?idiom=es
+INE response (Spanish):
+https://centralelectoral.ine.mx/2026/02/26/rechaza-ine-vulneracion-a-sus-bases-de-datos/
+LA Times coverage:
+https://www.latimes.com/business/story/2026-02-26/hacker-used-anthropics-claude-ai-to-steal-mexican-government-data
+
+Read incident sources carefully. A researcher report, a red-team finding,
+a company statement, and a confirmed criminal breach are different types
+of evidence. This project preserves those distinctions in its case
+descriptions.
+
+======================================================================
+END OF PROJECT EXPLANATION
+======================================================================
