@@ -161,7 +161,7 @@ Technology used:
 Project files:
 - index.html: page content, panels, forms, case library, and controls.
 - styles.css: visual design and responsive layout.
-- app.js: browser interactions and display of server responses.
+- client.js: browser interactions and display of server responses.
 - locales.js: translated interface labels.
 - server.js: local HTTP server and API routes; validates request IDs,
   performs evaluation, and returns results.

@@ -5,8 +5,8 @@ const path=require('node:path');
 const catalog=require('./scenarios.js');
 const {evaluateRequest}=require('./policy.js');
 const {createWorkspace,executeAction}=require('./workspace.js');
-const HOST='127.0.0.1',requestedPort=Number(process.argv[2]||4173),PORT=Number.isInteger(requestedPort)&&requestedPort>=1&&requestedPort<=65535?requestedPort:4173,ROOT=__dirname;
-const STATIC_FILES=new Set(['index.html','styles.css','locales.js','app.js','policy.js','scenarios.js','workspace.js']);
+const HOST=process.env.VERCEL?'0.0.0.0':'127.0.0.1',requestedPort=Number(process.env.PORT||process.argv[2]||4173),PORT=Number.isInteger(requestedPort)&&requestedPort>=1&&requestedPort<=65535?requestedPort:4173,ROOT=__dirname;
+const STATIC_FILES=new Set(['index.html','styles.css','locales.js','client.js','policy.js','scenarios.js','workspace.js']);
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
 let lastRun=null;
 const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(value));};
@@ -46,4 +46,5 @@ const server=http.createServer(async(req,res)=>{let url;try{url=new URL(req.url,
   json(res,404,{error:'API route not found.'});
 });
 server.on('error',error=>{console.error(`Could not start Suraksha Sabha on ${HOST}:${PORT}: ${error.message}`);process.exitCode=1;});
-server.listen(PORT,HOST,()=>{console.log(`Suraksha Sabha V3.3 is ready at http://${HOST}:${PORT}`);console.log('Local demo only. Press Ctrl+C to stop.');});
+if(require.main===module)server.listen(PORT,HOST,()=>{console.log(`Suraksha Sabha V3.3 is ready at http://${HOST}:${PORT}`);console.log('Local demo only. Press Ctrl+C to stop.');});
+module.exports=server;
